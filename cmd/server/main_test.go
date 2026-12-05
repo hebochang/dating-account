@@ -70,16 +70,12 @@ func TestAllPublishedRoutesReachTheirHandlers(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 			defer cancel()
 			err = connection.Invoke(ctx, route.RPCMethod, dynamicpb.NewMessage(method.Input()), dynamicpb.NewMessage(method.Output()))
+			want := codes.Unauthenticated
 			if route.Domain == "account" {
-				if status.Code(err) != codes.InvalidArgument {
-					t.Fatalf("empty account request returned %v", err)
-				}
-				return
+				want = codes.InvalidArgument
 			}
-			// 缺失的服务或方法也会返回 Unimplemented。请检查域处理器的响应。
-			want := route.Domain + "." + parts[1] + " is not implemented"
-			if status.Code(err) != codes.Unimplemented || status.Convert(err).Message() != want {
-				t.Fatalf("got %v, want domain handler response %q", err, want)
+			if status.Code(err) != want {
+				t.Fatalf("got %v, want %v", err, want)
 			}
 		})
 	}

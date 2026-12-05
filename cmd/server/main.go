@@ -19,6 +19,6 @@ func main() {
 
 func register(server *grpc.Server, c config.Config, clients *dependencies.Clients) {
 	accountv1.RegisterAccountServiceServer(server, account.NewServer(clients.DB, c.Auth))
-	profilev1.RegisterProfileServiceServer(server, &profile.Server{})
-	discoveryv1.RegisterDiscoveryServiceServer(server, &discovery.Server{})
+	profilev1.RegisterProfileServiceServer(server, &profile.Server{DB: clients.DB})
+	discoveryv1.RegisterDiscoveryServiceServer(server, &discovery.Server{DB: clients.DB})
 }
