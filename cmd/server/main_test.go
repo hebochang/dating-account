@@ -11,6 +11,7 @@ import (
 	"github.com/99xiangqin/dating-shared/api"
 	"github.com/99xiangqin/dating-shared/config"
 	"github.com/99xiangqin/dating-shared/dependencies"
+	accountv1 "github.com/99xiangqin/dating-shared/gen/dating/account/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -71,7 +72,7 @@ func TestAllPublishedRoutesReachTheirHandlers(t *testing.T) {
 			defer cancel()
 			err = connection.Invoke(ctx, route.RPCMethod, dynamicpb.NewMessage(method.Input()), dynamicpb.NewMessage(method.Output()))
 			want := codes.Unauthenticated
-			if route.Domain == "account" {
+			if route.Domain == "account" && route.RPCMethod != accountv1.AccountService_GetGender_FullMethodName && route.RPCMethod != accountv1.AccountService_SetGender_FullMethodName {
 				want = codes.InvalidArgument
 			}
 			if status.Code(err) != want {
